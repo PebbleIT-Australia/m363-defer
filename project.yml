@@ -1,0 +1,84 @@
+# M363-Defer. XcodeGen makes M363-Defer.xcodeproj from this file: run `xcodegen generate` after
+# cloning or after changing it. The project file itself is not committed.
+name: M363-Defer
+options:
+  bundleIdPrefix: com.pebbleitau
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+# Sparkle tells installed copies about new versions of M363-Defer. Its tools
+# (generate_keys, sign_update, generate_appcast) come with the package.
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+
+settings:
+  base:
+    # Pebble IT Solutions Pty Ltd's Apple Developer Program team.
+    DEVELOPMENT_TEAM: RCYWBD387N
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "49"
+    ARCHS: arm64
+    ENABLE_HARDENED_RUNTIME: YES
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG"
+    Release:
+      ONLY_ACTIVE_ARCH: NO
+
+targets:
+  M363-Defer:
+    type: application
+    platform: macOS
+    dependencies:
+      - package: Sparkle
+    sources:
+      - path: Sources
+      # The app icon, drawn by scripts/make-icon.sh.
+      - path: Resources/Assets.xcassets
+      # The MIT License, shown from the About panel.
+      - path: LICENSE
+        buildPhase: resources
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: M363-Defer
+        CFBundleName: M363-Defer
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.utilities
+        # A menu bar app: no Dock icon and no menu bar menus of its own.
+        LSUIElement: true
+        # Sparkle: M363-Defer's own updates. Checked once a day without asking first (Settings can turn
+        # it off), never downloaded or installed on their own, and no system details sent.
+        SUFeedURL: https://m363-defer.pebbleit.com.au/appcast.xml
+        # The public half of the Sparkle signing key.
+        SUPublicEDKey: hm5z6Tpvr8BE3Y7AoVOPTqszaOfzB/UmMmVp6AacZfQ=
+        # An update is checked against that key before it is unpacked, not only before it is installed.
+        SUVerifyUpdateBeforeExtraction: true
+        # The feed and its release notes must be signed with the key too, so someone who took over the
+        # website couldn't change what they say, only withhold them or serve older ones.
+        SURequireSignedFeed: true
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        SUAllowsAutomaticUpdates: false
+        SUEnableSystemProfiling: false
+        # Shown by macOS when Update now first asks Word, Excel or PowerPoint about unsaved documents.
+        NSAppleEventsUsageDescription: "M363-Defer checks whether your Word, Excel and PowerPoint documents are saved before it closes them for an update."
+    # Not sandboxed, and so not for the Mac App Store: it runs Microsoft's msupdate tool and
+    # hides Microsoft AutoUpdate. It is for direct download, signed with Developer ID.
+    entitlements:
+      path: Resources/M363-Defer.entitlements
+      properties:
+        # Asking Word, Excel and PowerPoint whether their documents are saved (Update now).
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_NAME: M363-Defer
+        PRODUCT_BUNDLE_IDENTIFIER: com.pebbleitau.m363-defer
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
